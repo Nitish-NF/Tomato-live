@@ -17,6 +17,8 @@ import { registerTrackingRoutes } from "./modules/tracking/tracking.routes";
 import { registerEvalRoutes } from "./modules/eval/eval.routes";
 import { registerPaymentRoutes } from "./modules/payments/payment.routes";
 
+import { supportRoutes } from "./modules/support/support.routes";
+
 export async function buildApp() {
   const app = Fastify({
     logger: getLoggerOptions(),
@@ -32,7 +34,7 @@ export async function buildApp() {
         const text = (body as Buffer).toString("utf8");
         done(null, text.length ? JSON.parse(text) : {});
       } catch (err) {
-        done(err as Error, undefined);
+        done(new AppError(400, "INVALID_JSON", "Request body is not valid JSON"), undefined);
       }
     }
   );
@@ -77,6 +79,10 @@ export async function buildApp() {
     });
   });
 
+  app.setNotFoundHandler((_req, reply) =>
+    reply.code(404).send({ success: false, error: { code: "NOT_FOUND", message: "Route not found" } })
+  );
+
   app.get("/health", async (_request, reply) => {
     let dbOk = false;
     let redisOk = false;
@@ -116,6 +122,7 @@ export async function buildApp() {
   await registerTrackingRoutes(app);
   await registerEvalRoutes(app);
   await registerPaymentRoutes(app);
+  await supportRoutes(app);
 
   return app;
 }

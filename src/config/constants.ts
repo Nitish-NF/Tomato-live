@@ -15,5 +15,5 @@ export const ORDER_STATUS = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUS)[number];
 
-export const PAYMENT_STATES = ["PENDING", "SUCCEEDED", "FAILED"] as const;
+export const PAYMENT_STATES = ["PENDING", "SUCCEEDED", "FAILED", "REFUNDED"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATES)[number];

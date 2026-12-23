@@ -4,6 +4,8 @@ import { env } from "./config/env";
 async function main() {
   const app = await buildApp();
 
+  if (env.RUN_IN_PROCESS_WORKERS) await import("./workers/index.js");
+
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, "Shutting down gracefully");
     await app.close();
