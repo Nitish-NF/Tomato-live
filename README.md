@@ -1,10 +1,12 @@
 # Tomato Live Backend
 
-Order dispatch and live tracking backend built with Fastify, TypeScript, PostgreSQL, Drizzle ORM, Redis, and BullMQ.
+Order dispatch and live tracking: Fastify, TypeScript, PostgreSQL (Drizzle), Redis, BullMQ.
 
-## Local Setup
-1. Copy `.env.example` to `.env` and fill in secrets.
-2. Start dependencies: `docker compose up -d`
-3. Install dependencies: `npm install`
-4. Run migrations: `npm run db:migrate`
-5. Start server: `npm run dev`
+## Setup
+    cp .env.example .env
+    docker compose up -d
+    npm ci
+    npm run db:migrate
+    npm run dev          # API and workers, port 5000, docs at /docs
+
+`npm test` needs the database, Redis and `EVAL_ENABLED=true`. `npm run simulate` needs a running server.
