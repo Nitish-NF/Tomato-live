@@ -12,6 +12,7 @@
     "build":"tsc -p tsconfig.json",
     "start":"node dist/server.js",
     "worker":"node dist/worker.js",
+    "simulate": "tsx scripts/simulate.ts",
     "db:generate":"drizzle-kit generate",
     "db:migrate":"drizzle-kit migrate",
     "test":"vitest run",
