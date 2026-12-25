@@ -21,6 +21,7 @@ import { supportRoutes } from "./modules/support/support.routes";
 
 export async function buildApp() {
   const app = Fastify({
+    trustProxy: (_address: string, hop: number) => hop === 0,
     logger: getLoggerOptions(),
   });
 
@@ -82,6 +83,18 @@ export async function buildApp() {
   app.setNotFoundHandler((_req, reply) =>
     reply.code(404).send({ success: false, error: { code: "NOT_FOUND", message: "Route not found" } })
   );
+
+  // Bonus: rate limiting on login and AI support
+  app.addHook("onRequest", async (req) => {
+    const path = req.url.split("?")[0]!;
+    const limit = path === "/api/support/ask" ? 20 : path === "/api/auth/login" ? 30 : 0;
+    if (!limit) return;
+    const key = `rate:${path}:${req.ip}`;
+    const res = await app.redis.multi().incr(key).expire(key, 60, "NX").exec();
+    if (Number(res?.[0]?.[1]) > limit) {
+      throw new AppError(429, "RATE_LIMITED", "Too many requests, try again in a minute");
+    }
+  });
 
   app.get("/health", async (_request, reply) => {
     let dbOk = false;
