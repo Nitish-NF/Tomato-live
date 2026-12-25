@@ -23,6 +23,7 @@ export interface CreateOrderInput {
   pickupLng?: number;
   dropLat: number;
   dropLng: number;
+  idempotencyKey?: string;
 }
 
 export interface TransitionOrderInput {

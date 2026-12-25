@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../../db";
 import {
   assignments,
+  offers,
   orders,
   outboxEvents,
   payments,
@@ -46,8 +47,18 @@ export class OrderRepository {
           pickupLng,
           dropLat: input.dropLat,
           dropLng: input.dropLng,
+          idempotencyKey: input.idempotencyKey,
         })
+        .onConflictDoNothing()
         .returning();
+
+      // A retry after a crash finds the order that was already committed
+      if (!created && input.idempotencyKey) {
+        const [existing] = await tx.select().from(orders).where(
+          and(eq(orders.customerId, input.customerId), eq(orders.idempotencyKey, input.idempotencyKey))
+        );
+        if (existing) return existing;
+      }
 
       if (!created) {
         throw new Error("Failed to create order");
@@ -141,6 +152,14 @@ export class OrderRepository {
           "ORDER_STATE_CONFLICT",
           "Order status changed concurrently; retry transition"
         );
+      }
+
+      if (nextStatus === "CANCELLED") {
+        await tx.update(offers).set({ status: "CANCELLED" })
+          .where(and(eq(offers.orderId, orderId), eq(offers.status, "PENDING")));
+      }
+      if (nextStatus === "DELIVERED") {
+        await tx.update(assignments).set({ deliveredAt: new Date() }).where(eq(assignments.orderId, orderId));
       }
 
       if (nextStatus === "DELIVERED" || nextStatus === "CANCELLED") {

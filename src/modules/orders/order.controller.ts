@@ -23,6 +23,7 @@ export class OrderController {
     await runWithIdempotency(request, reply, endpoint, async () => {
       const order = await this.service.create({
         customerId: request.user.sub,
+        idempotencyKey: String(request.headers["idempotency-key"] ?? "").trim() || undefined,
         restaurantId: parsed.data.restaurantId,
         total: parsed.data.total,
         pickupLat: parsed.data.pickupLat,
