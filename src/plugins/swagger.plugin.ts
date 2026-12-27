@@ -18,6 +18,13 @@ const bodies: Record<string, z.ZodType> = {
   "/api/riders/:id/location": updateLocationSchema,
   "/api/restaurants": createRestaurantSchema,
   "/api/support/ask": supportAskSchema,
+  "/api/eval/actors": z.object({
+    riders: z.number().int().min(0).max(500),
+    restaurants: z.number().int().min(0).max(500),
+    customers: z.number().int().min(0).max(500),
+    near: z.object({ lat: z.number(), lng: z.number() }),
+    rider_capacity: z.number().int().min(1).max(10).default(2),
+  }),
   "/api/payments/webhook": z.object({
     id: z.string(),
     type: z.literal("payment.succeeded"),
@@ -33,7 +40,7 @@ function describeRoute({ schema, url, route }: any) {
   if (post && body) out.body = z.toJSONSchema(body, { target: "openapi-3.0", io: "input" });
   if (post && url === "/api/orders") out.headers = header("idempotency-key");
   if (url === "/api/payments/webhook") out.headers = header("x-signature");
-  else if (!url.startsWith("/api/auth/") && url !== "/health") out.security = [{ bearerAuth: [] }];
+  else if (!url.startsWith("/api/auth/") && url !== "/health" && url !== "/api/eval/actors") out.security = [{ bearerAuth: [] }];
   return { schema: out, url };
 }
 
