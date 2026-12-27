@@ -11,7 +11,7 @@
     "worker:dev":"tsx watch src/worker.ts",
     "build":"tsc -p tsconfig.json",
     "start":"node dist/server.js",
-    "worker":"node dist/worker/index.js",
+    "worker":"node dist/workers/index.js",
     "simulate": "tsx scripts/simulate.ts",
     "db:generate":"drizzle-kit generate",
     "db:migrate":"drizzle-kit migrate",
