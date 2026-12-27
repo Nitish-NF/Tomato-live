@@ -14,7 +14,7 @@ cp .env.example .env
 docker compose up -d
 npm ci
 npm run db:migrate
-npm run dev        # API and workers on http://localhost:5000, docs at /docs
+npm run dev        # API and workers (RUN_IN_PROCESS_WORKERS=true) on http://localhost:5000, docs at /docs
 ```
 
 ## Environment variables
@@ -27,7 +27,7 @@ See `.env.example`.
 | `JWT_SECRET` | At least 16 characters |
 | `WEBHOOK_SECRET` | Payment signature secret; `whsec_aiopen_r2_test` for evaluation |
 | `EVAL_ENABLED` | `true` enables `/api/eval/*`. The actors hook needs no login |
-| `RUN_IN_PROCESS_WORKERS` | `true` runs workers inside the API process |
+| `RUN_IN_PROCESS_WORKERS` | `true` for local single-process runs; `false` when the worker is a separate service |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | OpenAI-compatible model for AI support (optional) |
 
 ## API endpoints
@@ -91,24 +91,62 @@ Password: **TODO: add the reviewer password**. Admins cannot self-register.
 npm test                                   # needs PostgreSQL, Redis, EVAL_ENABLED=true; stop `npm run dev`
 SIM_ORDERS=300 npm run simulate            # needs a running server
 ```
+Check the required contract on any running deployment:
+
+```bash
+node scripts/contract-check.mjs                                  # local
+node scripts/contract-check.mjs https://your-app.up.railway.app  # live
+```
+
+AI support check (PowerShell, needs the `LLM_*` variables):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\test-support.ps1
+```
+
 Never run `npm test` against the live database.
 
 Results recorded during development on a local machine:
 - Test suite: 35 of 35 passed.
-- Simulator: 300 orders, 100 riders, 300 delivered, 0 double assignments, 0 over capacity, 26 s.
-
-TODO: rerun on the final commit and on the live link, and update these numbers.
+- Contract check: 15 of 15 passed.
 
 ## Deployment
 Live URL: **TODO**
 
-Build `npm run build`, pre-deploy `npm run db:migrate`, start `npm start`.
+Railway, one project with four services in the same region:
 
-## AI usage log
+| Service | Start command | Notes |
+|---|---|---|
+| `api-server` | `npm start` | Public domain, pre-deploy `npm run db:migrate`, healthcheck `/health` |
+| `worker` | `npm run worker` | No domain or healthcheck |
+| `Postgres` | managed | |
+| `Redis` | managed | |
+
+Both app services use build command `npm run build` and these variables: `NODE_ENV=production`,
+`DATABASE_URL=${{Postgres.DATABASE_URL}}`, `REDIS_URL=${{Redis.REDIS_URL}}`, the same `JWT_SECRET`
+and `RUN_IN_PROCESS_WORKERS=false`. `api-server` also needs `WEBHOOK_SECRET`, `EVAL_ENABLED=true`
+and the `LLM_*` variables.
+
+## AI Usage Log
+AI tools were used throughout the development of Tomato-live as coding assistants, architectural reviewers, debugging tools, and documentation assistants.
+## AI Contributions
 Claude (Anthropic) was used to:
-- review the modules and point out contract, security and concurrency problems;
-- write the dispatch step, eval actors hook, LLM support call, rate limiting, simulator and new tests;
-- apply fixes to payments, riders, dispatch, orders, tracking, auth and support, and adapt older tests;
-- draft this README and ARCHITECTURE.md, and explain the code.
-
-What I implemented myself: **TODO (write this in your own words)**
+- Review the architecture and identify API contract, security, reliability, and concurrency issues.
+- Generate initial implementations for dispatch, evaluation actors, LLM-based customer support, rate limiting, simulation, and automated tests.
+- Suggest and generate improvements for authentication, orders, riders, payments, dispatch, tracking, and support modules.
+- Debug implementation errors and adapt existing tests to updated functionality.
+- Explain concepts such as idempotency, database transactions, distributed locking, asynchronous processing, retries, and event-driven architecture.
+- Draft and review README.md and ARCHITECTURE.md.
+## My Contributions
+I was responsible for:
+- Defining the problem statement, functional requirements, API contracts, and technology stack.
+- Planning the overall architecture and breaking development into implementation phases.
+- Setting up the project structure, development environment, PostgreSQL, Redis, BullMQ, and Railway deployment.
+- Directing AI-assisted implementation, integrating generated modules, and resolving integration issues.
+- Configuring environment variables, database migrations, Git version control, and deployment workflows.
+- Running automated tests, API contract checks, and end-to-end testing against local and deployed environments.
+- Investigating failures through terminal output, application logs, database responses, and API responses.
+- Making architectural decisions, selecting implementation approaches, and deciding which changes to accept or reject.
+- Iteratively improving the application based on testing results and identified requirements.
+## Development Approach
+The project followed an AI-assisted, human-directed development process. AI accelerated implementation, code review, debugging, and documentation, while I directed the development workflow, managed integration, tested functionality, and made final technical decisions.

@@ -3,17 +3,22 @@
 ## System
 ```mermaid
 flowchart LR
-  C[Customer, restaurant, rider] --> API[Fastify API]
+  C[Customer, restaurant, rider] --> API[api-server: Fastify]
   P[Mock payment provider] -- signed webhook --> API
   API --> PG[(PostgreSQL)]
   API --> R[(Redis)]
   API -- SSE --> C
-  PG --> OP[Outbox publisher] --> Q[BullMQ queues] --> W[Workers]
+  PG --> OP[Outbox publisher] --> Q[BullMQ queues] --> W[worker service]
   W --> PG
   W --> R
   API -- tool call --> L[LLM]
 ```
-One deployable. With `RUN_IN_PROCESS_WORKERS=true`, the workers share the API process.
+## Deployment
+Four Railway services in one project: `api-server`, `worker`, PostgreSQL and Redis. The API and worker
+are one codebase with different start commands, communicating only through PostgreSQL and Redis.
+This keeps background work away from request handling and lets each restart on its own. If the worker
+stops, orders are not offered to riders until it returns. Locally, `RUN_IN_PROCESS_WORKERS=true` runs
+both in one process.
 
 ## Request and dispatch flow
 ```mermaid
