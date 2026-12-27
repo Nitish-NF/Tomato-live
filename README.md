@@ -95,7 +95,7 @@ Check the required contract on any running deployment:
 
 ```bash
 node scripts/contract-check.mjs                                  # local
-node scripts/contract-check.mjs https://your-app.up.railway.app  # live
+node scripts/contract-check.mjs https://tomato-live-production-15ed4a48.up.railway.app  # live
 ```
 
 AI support check (PowerShell, needs the `LLM_*` variables):
@@ -111,7 +111,7 @@ Results recorded during development on a local machine:
 - Contract check: 15 of 15 passed.
 
 ## Deployment
-Live URL: **TODO**
+Live URL: https://tomato-live-production-15ed4a48.up.railway.app
 
 Railway, one project with four services in the same region:
 
@@ -126,6 +126,18 @@ Both app services use build command `npm run build` and these variables: `NODE_E
 `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `REDIS_URL=${{Redis.REDIS_URL}}`, the same `JWT_SECRET`
 and `RUN_IN_PROCESS_WORKERS=false`. `api-server` also needs `WEBHOOK_SECRET`, `EVAL_ENABLED=true`
 and the `LLM_*` variables.
+
+### Production Contract Test
+
+- Environment: Railway deployment
+- Contract checks: 14
+- Passed: 14
+- Failed: 0
+- Result: All contract checks passed.
+
+Verified order creation, idempotency, payment webhook security,
+restaurant lifecycle, automatic rider dispatch, rider acceptance,
+live tracking, and OpenAPI documentation.
 
 ## AI Usage Log
 AI tools were used throughout the development of Tomato-live as coding assistants, architectural reviewers, debugging tools, and documentation assistants.
