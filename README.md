@@ -70,7 +70,11 @@ Create them with `npx tsx scripts/seed.ts --run-id demo` (set `EVAL_SEED_PASSWOR
 | Restaurant | `demo.owner.0@tomato.local` |
 | Rider | `demo.rider.0@tomato.local` |
 
-Password: **TODO: add the reviewer password**. Admins cannot self-register.
+test login Password: **76547788144D5AD5B1C70EA537FE2FFA61495562A98F13D0**
+
+**Note:** For security reasons, the demo password cannot be used to log in to the Admin account. It is intended only for Customer, Restaurant, and Rider demo accounts.
+
+These credentials are provided for demonstration and evaluation purposes only. Admin accounts cannot self-register.
 
 ## Feature status
 | Feature | Status |
